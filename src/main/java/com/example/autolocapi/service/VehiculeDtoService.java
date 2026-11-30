@@ -4,8 +4,11 @@ package com.example.autolocapi.service;
 import com.example.autolocapi.domain.Vehicule;
 import com.example.autolocapi.domain.CategorieVehicule;
 import com.example.autolocapi.domain.StatutVehicule;
+
 import com.example.autolocapi.dto.VehiculeRequestDto;
 import com.example.autolocapi.dto.VehiculeResponseDto;
+import com.example.autolocapi.dto.AgenceStatistiqueDto;
+
 import com.example.autolocapi.mapper.VehiculeMapper;
 import com.example.autolocapi.repository.AgenceRepository;
 import com.example.autolocapi.repository.VehiculeRepository;
@@ -40,18 +43,26 @@ public class VehiculeDtoService {
     }
 
     @Transactional
-    public VehiculeResponseDto create(VehiculeRequestDto dto) {
+    public VehiculeResponseDto create(
+            VehiculeRequestDto dto) {
+
         Vehicule vehicule = mapper.toEntity(dto);
+
         applyRelations(dto, vehicule);
+
         return mapper.toDto(service.save(vehicule));
     }
 
     @Transactional
-    public VehiculeResponseDto update(Long id,
-                                      VehiculeRequestDto dto) {
+    public VehiculeResponseDto update(
+            Long id, VehiculeRequestDto dto) {
+
         Vehicule vehicule = requireEntity(id);
+
         mapper.updateEntity(dto, vehicule);
+
         applyRelations(dto, vehicule);
+
         return mapper.toDto(service.save(vehicule));
     }
 
@@ -68,16 +79,21 @@ public class VehiculeDtoService {
 
     private Vehicule requireEntity(Long id) {
         return service.getById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Vehicule introuvable : " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Vehicule introuvable : " + id));
     }
 
-    private void applyRelations(VehiculeRequestDto dto,
-                                Vehicule vehicule) {
+    private void applyRelations(
+            VehiculeRequestDto dto,
+            Vehicule vehicule) {
 
         if (dto.getIdAgence() == null) {
+
             vehicule.setAgence(null);
+
         } else {
+
             vehicule.setAgence(
                     agenceRepository.findById(dto.getIdAgence())
                             .orElseThrow(() ->
@@ -89,7 +105,6 @@ public class VehiculeDtoService {
 
     // ================= KEYWORDS =================
 
-    // Scenario 1 : recherche par marque
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherParMarque(
             String marque) {
@@ -98,7 +113,6 @@ public class VehiculeDtoService {
                 vehiculeRepository.findByMarque(marque));
     }
 
-    // Scenario 2 : recherche par categorie
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherParCategorie(
             CategorieVehicule categorie) {
@@ -107,7 +121,6 @@ public class VehiculeDtoService {
                 vehiculeRepository.findByCategorie(categorie));
     }
 
-    // Scenario 3 : vehicules disponibles
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherDisponibles() {
 
@@ -116,7 +129,6 @@ public class VehiculeDtoService {
                         StatutVehicule.DISPONIBLE));
     }
 
-    // Scenario 5 : marque contenant une chaine
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherMarqueContient(
             String marque) {
@@ -125,7 +137,6 @@ public class VehiculeDtoService {
                 vehiculeRepository.findByMarqueContaining(marque));
     }
 
-    // Scenario 6 : modele commencant par une chaine
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherModeleCommence(
             String modele) {
@@ -134,7 +145,6 @@ public class VehiculeDtoService {
                 vehiculeRepository.findByModeleStartingWith(modele));
     }
 
-    // Scenario 8 : tarif superieur a 100 DT
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherTarifSuperieur(
             BigDecimal tarif) {
@@ -144,7 +154,6 @@ public class VehiculeDtoService {
                         .findByTarifJournalierGreaterThan(tarif));
     }
 
-    // Scenario 9 : tarif inferieur a 50 DT
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherTarifInferieur(
             BigDecimal tarif) {
@@ -154,7 +163,6 @@ public class VehiculeDtoService {
                         .findByTarifJournalierLessThan(tarif));
     }
 
-    // Scenario 10 : tarif superieur ou egal a 80 DT
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherTarifMinimum(
             BigDecimal tarif) {
@@ -164,7 +172,6 @@ public class VehiculeDtoService {
                         .findByTarifJournalierGreaterThanEqual(tarif));
     }
 
-    // Scenario 11 : marque ET disponibilite
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherMarqueDisponible(
             String marque) {
@@ -174,7 +181,6 @@ public class VehiculeDtoService {
                         marque, StatutVehicule.DISPONIBLE));
     }
 
-    // Scenario 12 : SUV OU BERLINE
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherSuvOuBerline() {
 
@@ -184,7 +190,6 @@ public class VehiculeDtoService {
                         CategorieVehicule.BERLINE));
     }
 
-    // Scenario 13 : marque ET tarif inferieur a 100 DT
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> rechercherMarqueEtTarif(
             String marque, BigDecimal tarif) {
@@ -195,7 +200,6 @@ public class VehiculeDtoService {
                                 marque, tarif));
     }
 
-    // Scenario 17 : disponibles tries par tarif croissant
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> disponiblesTarifCroissant() {
 
@@ -205,12 +209,37 @@ public class VehiculeDtoService {
                                 StatutVehicule.DISPONIBLE));
     }
 
-    // Scenario 18 : tarif decroissant
     @Transactional(readOnly = true)
     public List<VehiculeResponseDto> tarifDecroissant() {
 
         return mapper.toDtoList(
                 vehiculeRepository
                         .findAllByOrderByTarifJournalierDesc());
+    }
+
+    // ================= JPQL =================
+
+    // Scenario 1 : Vehicules d'une agence
+
+    @Transactional(readOnly = true)
+    public List<VehiculeResponseDto> getVehiculesByAgence(
+            Long idAgence) {
+
+        return mapper.toDtoList(
+                vehiculeRepository.getVehiculesByAgence(idAgence));
+    }
+
+    // Scenario 3 : Nombre de vehicules par agence
+
+    @Transactional(readOnly = true)
+    public List<AgenceStatistiqueDto> countVehiculesByAgence() {
+
+        return vehiculeRepository.countVehiculesByAgence()
+                .stream()
+                .map(row -> new AgenceStatistiqueDto(
+                        (String) row[0],
+                        (Long) row[1]
+                ))
+                .toList();
     }
 }

@@ -2,12 +2,16 @@
 package com.example.autolocapi.web.controller;
 
 import com.example.autolocapi.domain.CategorieVehicule;
+
 import com.example.autolocapi.dto.VehiculeRequestDto;
 import com.example.autolocapi.dto.VehiculeResponseDto;
+import com.example.autolocapi.dto.AgenceStatistiqueDto;
+
 import com.example.autolocapi.service.VehiculeDtoService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +33,9 @@ public class VehiculeController {
     }
 
     @GetMapping("/{id}")
-    public VehiculeResponseDto getById(@PathVariable Long id) {
+    public VehiculeResponseDto getById(
+            @PathVariable Long id) {
+
         return service.getById(id);
     }
 
@@ -52,6 +58,7 @@ public class VehiculeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
+
         service.delete(id);
     }
 
@@ -62,7 +69,6 @@ public class VehiculeController {
 
     // ================= KEYWORDS =================
 
-    // Scenario 1
     @GetMapping("/recherche/marque")
     public List<VehiculeResponseDto> rechercherParMarque(
             @RequestParam String marque) {
@@ -70,7 +76,6 @@ public class VehiculeController {
         return service.rechercherParMarque(marque);
     }
 
-    // Scenario 2
     @GetMapping("/recherche/categorie")
     public List<VehiculeResponseDto> rechercherParCategorie(
             @RequestParam CategorieVehicule categorie) {
@@ -78,14 +83,12 @@ public class VehiculeController {
         return service.rechercherParCategorie(categorie);
     }
 
-    // Scenario 3
     @GetMapping("/recherche/disponibles")
     public List<VehiculeResponseDto> rechercherDisponibles() {
 
         return service.rechercherDisponibles();
     }
 
-    // Scenario 5
     @GetMapping("/recherche/marque-contient")
     public List<VehiculeResponseDto> rechercherMarqueContient(
             @RequestParam String marque) {
@@ -93,7 +96,6 @@ public class VehiculeController {
         return service.rechercherMarqueContient(marque);
     }
 
-    // Scenario 6
     @GetMapping("/recherche/modele-commence")
     public List<VehiculeResponseDto> rechercherModeleCommence(
             @RequestParam String modele) {
@@ -101,7 +103,6 @@ public class VehiculeController {
         return service.rechercherModeleCommence(modele);
     }
 
-    // Scenario 8
     @GetMapping("/recherche/tarif-superieur")
     public List<VehiculeResponseDto> rechercherTarifSuperieur(
             @RequestParam(defaultValue = "100")
@@ -110,7 +111,6 @@ public class VehiculeController {
         return service.rechercherTarifSuperieur(tarif);
     }
 
-    // Scenario 9
     @GetMapping("/recherche/tarif-inferieur")
     public List<VehiculeResponseDto> rechercherTarifInferieur(
             @RequestParam(defaultValue = "50")
@@ -119,7 +119,6 @@ public class VehiculeController {
         return service.rechercherTarifInferieur(tarif);
     }
 
-    // Scenario 10
     @GetMapping("/recherche/tarif-minimum")
     public List<VehiculeResponseDto> rechercherTarifMinimum(
             @RequestParam(defaultValue = "80")
@@ -128,7 +127,6 @@ public class VehiculeController {
         return service.rechercherTarifMinimum(tarif);
     }
 
-    // Scenario 11
     @GetMapping("/recherche/marque-disponible")
     public List<VehiculeResponseDto> rechercherMarqueDisponible(
             @RequestParam String marque) {
@@ -136,14 +134,12 @@ public class VehiculeController {
         return service.rechercherMarqueDisponible(marque);
     }
 
-    // Scenario 12
     @GetMapping("/recherche/suv-ou-berline")
     public List<VehiculeResponseDto> rechercherSuvOuBerline() {
 
         return service.rechercherSuvOuBerline();
     }
 
-    // Scenario 13
     @GetMapping("/recherche/marque-tarif")
     public List<VehiculeResponseDto> rechercherMarqueEtTarif(
             @RequestParam String marque,
@@ -153,17 +149,34 @@ public class VehiculeController {
         return service.rechercherMarqueEtTarif(marque, tarif);
     }
 
-    // Scenario 17
     @GetMapping("/tri/disponibles-tarif-croissant")
     public List<VehiculeResponseDto> disponiblesTarifCroissant() {
 
         return service.disponiblesTarifCroissant();
     }
 
-    // Scenario 18
     @GetMapping("/tri/tarif-decroissant")
     public List<VehiculeResponseDto> tarifDecroissant() {
 
         return service.tarifDecroissant();
+    }
+
+    // ================= JPQL =================
+
+    // Scenario 1 : Vehicules d'une agence
+
+    @GetMapping("/agence/{idAgence}")
+    public List<VehiculeResponseDto> getVehiculesByAgence(
+            @PathVariable Long idAgence) {
+
+        return service.getVehiculesByAgence(idAgence);
+    }
+
+    // Scenario 3 : Nombre de vehicules par agence
+
+    @GetMapping("/statistiques/par-agence")
+    public List<AgenceStatistiqueDto> countVehiculesByAgence() {
+
+        return service.countVehiculesByAgence();
     }
 }

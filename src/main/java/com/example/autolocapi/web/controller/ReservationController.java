@@ -3,10 +3,13 @@ package com.example.autolocapi.web.controller;
 
 import com.example.autolocapi.dto.ReservationRequestDto;
 import com.example.autolocapi.dto.ReservationResponseDto;
+import com.example.autolocapi.dto.ClientStatistiqueDto;
+
 import com.example.autolocapi.service.ReservationDtoService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,6 +28,7 @@ public class ReservationController {
 
     @GetMapping
     public List<ReservationResponseDto> getAll() {
+
         return service.getAll();
     }
 
@@ -54,19 +58,12 @@ public class ReservationController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
+
         service.delete(id);
-    }
-
-    @GetMapping("/client/{idClient}")
-    public List<ReservationResponseDto> getByClient(
-            @PathVariable Long idClient) {
-
-        return service.getByClient(idClient);
     }
 
     // ================= KEYWORDS =================
 
-    // Scenario 14
     @GetMapping("/recherche/debut-apres")
     public List<ReservationResponseDto> rechercherDebutApres(
             @RequestParam
@@ -76,7 +73,6 @@ public class ReservationController {
         return service.rechercherDebutApres(date);
     }
 
-    // Scenario 15
     @GetMapping("/recherche/fin-avant")
     public List<ReservationResponseDto> rechercherFinAvant(
             @RequestParam
@@ -84,5 +80,24 @@ public class ReservationController {
             LocalDate date) {
 
         return service.rechercherFinAvant(date);
+    }
+
+    // ================= JPQL =================
+
+    // Scenario 2 : Reservations d'un client
+
+    @GetMapping("/client/{idClient}")
+    public List<ReservationResponseDto> getByClient(
+            @PathVariable Long idClient) {
+
+        return service.getByClient(idClient);
+    }
+
+    // Scenario 4 : Nombre de reservations par client
+
+    @GetMapping("/statistiques/par-client")
+    public List<ClientStatistiqueDto> countReservationsByClient() {
+
+        return service.countReservationsByClient();
     }
 }

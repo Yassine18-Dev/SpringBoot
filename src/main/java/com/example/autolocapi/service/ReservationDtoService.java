@@ -2,8 +2,11 @@
 package com.example.autolocapi.service;
 
 import com.example.autolocapi.domain.Reservation;
+
 import com.example.autolocapi.dto.ReservationRequestDto;
 import com.example.autolocapi.dto.ReservationResponseDto;
+import com.example.autolocapi.dto.ClientStatistiqueDto;
+
 import com.example.autolocapi.mapper.ReservationMapper;
 import com.example.autolocapi.repository.ReservationRepository;
 import com.example.autolocapi.repository.ClientRepository;
@@ -16,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -45,7 +47,9 @@ public class ReservationDtoService {
             ReservationRequestDto dto) {
 
         Reservation reservation = mapper.toEntity(dto);
+
         applyRelations(dto, reservation);
+
         return mapper.toDto(service.save(reservation));
     }
 
@@ -54,8 +58,11 @@ public class ReservationDtoService {
             Long id, ReservationRequestDto dto) {
 
         Reservation reservation = requireEntity(id);
+
         mapper.updateEntity(dto, reservation);
+
         applyRelations(dto, reservation);
+
         return mapper.toDto(service.save(reservation));
     }
 
@@ -65,25 +72,12 @@ public class ReservationDtoService {
         service.deleteById(id);
     }
 
-    @Transactional(readOnly = true)
-    public List<ReservationResponseDto> getByClient(
-            Long idClient) {
-
-        return service.getAll().stream()
-                .filter(reservation ->
-                        reservation.getClient() != null
-                                && Objects.equals(
-                                reservation.getClient()
-                                        .getIdClient(),
-                                idClient))
-                .map(mapper::toDto)
-                .toList();
-    }
-
     private Reservation requireEntity(Long id) {
+
         return service.getById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Reservation introuvable : " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Reservation introuvable : " + id));
     }
 
     private void applyRelations(
@@ -91,6 +85,7 @@ public class ReservationDtoService {
             Reservation reservation) {
 
         if (dto.getDateFin().isBefore(dto.getDateDebut())) {
+
             throw new IllegalArgumentException(
                     "La date de fin doit suivre la date de debut");
         }
@@ -112,7 +107,6 @@ public class ReservationDtoService {
 
     // ================= KEYWORDS =================
 
-    // Scenario 14 : date de debut apres une date
     @Transactional(readOnly = true)
     public List<ReservationResponseDto> rechercherDebutApres(
             LocalDate date) {
@@ -121,12 +115,39 @@ public class ReservationDtoService {
                 reservationRepository.findByDateDebutAfter(date));
     }
 
-    // Scenario 15 : date de fin avant une date
     @Transactional(readOnly = true)
     public List<ReservationResponseDto> rechercherFinAvant(
             LocalDate date) {
 
         return mapper.toDtoList(
                 reservationRepository.findByDateFinBefore(date));
+    }
+
+    // ================= JPQL =================
+
+    // Scenario 2 : Reservations d'un client
+
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> getByClient(
+            Long idClient) {
+
+        return mapper.toDtoList(
+                reservationRepository
+                        .getReservationsByClient(idClient));
+    }
+
+    // Scenario 4 : Nombre de reservations par client
+
+    @Transactional(readOnly = true)
+    public List<ClientStatistiqueDto> countReservationsByClient() {
+
+        return reservationRepository.countReservationsByClient()
+                .stream()
+                .map(row -> new ClientStatistiqueDto(
+                        (String) row[0],
+                        (String) row[1],
+                        (Long) row[2]
+                ))
+                .toList();
     }
 }
